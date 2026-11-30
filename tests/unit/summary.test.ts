@@ -26,9 +26,11 @@ test('Resumo fica antes de Consumo e mostra contagens e vídeos marcados', async
       confirmed: [], pending: [{ id: 'candidate-1', story_id: 'story-1', video_id: demoVideos[1].id,
         status: 'pending', score: 0.9, reason: 'continuação', detected_at: '2026-11-09T12:00:00Z',
         decided_at: null, video: demoVideos[1] }] }], completed: [], pendingCount: 1 },
-      load: async () => ({ rows: [{ video, addedAt: '2026-11-09T12:00:00Z' }] }) })
+      load: async () => ({ rows: [{ video, addedAt: '2026-11-09T12:00:00Z' }],
+        lastCollectionAt: '2026-11-30T01:47:00Z' }) })
     dom.window.document.body.append(view)
     await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.match(view.querySelector('.summary-collection')?.textContent ?? '', /29\/11\/2026, 22:47/)
     const metrics = [...view.querySelectorAll('.summary-metric')]
     assert.equal(metrics.length, 8)
     assert.match(metrics.find((item) => item.getAttribute('href') === '#videos')?.textContent ?? '', /41/)

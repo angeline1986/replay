@@ -6,6 +6,7 @@ import { videoView } from '../../src/features/videos/view.ts'
 import { storiesView } from '../../src/features/stories/view.ts'
 import { unfollowStory } from '../../src/shared/stories-api.ts'
 import { demoChannels, demoVideos } from '../../src/shared/demo.ts'
+import { videoCardStoryInfo } from '../../src/app/video-card-story.ts'
 
 function withDocument(run: () => void): void {
   const previous = globalThis.document
@@ -56,6 +57,29 @@ test('história sem sequência usa o corredor para parar acompanhamento', () => 
   assert.deepEqual([...view.querySelectorAll('.favorite-sort [role="option"]')]
     .map((option) => option.textContent), ['A–Z', 'Recentes', 'Sequência'])
   assert.equal(view.querySelector('.favorite-sort .channel-picker-trigger')?.textContent, 'Recentes')
+}))
+
+test('card do vídeo inicial abre a sequência encontrada', () => withDocument(() => {
+  const storyId = '128353dc-62d4-4d0c-9eff-d9af1a49bf82'
+  const story = { id: storyId, owner_id: 'owner', seed_video_id: demoVideos[0].id,
+    name: 'Obra', canonical_key: 'obra', aliases: [], is_followed: true,
+    completed_at: null, last_scanned_at: null, created_at: '2026-11-09T12:00:00Z' }
+  const pending = { id: 'match', story_id: storyId, video_id: demoVideos[1].id,
+    status: 'pending' as const, score: 80, reason: 'Nome da obra',
+    detected_at: '2026-11-11T12:00:00Z', decided_at: null, video: demoVideos[1] }
+  const { trackedVideoIds, sequenceByVideoId } = videoCardStoryInfo({
+    groups: [{ story, seed: demoVideos[0], confirmed: [], pending: [pending] }],
+    completed: [], pendingCount: 1 })
+  const view = videoView({ mode: 'favorites', videos: [demoVideos[0]],
+    collectionVideos: [{ ...demoVideos[0], state: { video_id: demoVideos[0].id,
+      is_favorite: true, is_watched: false } }], channels: demoChannels,
+    filter: { query: '', status: 'all', channelId: '' }, sort: 'recent', hasMore: false,
+    trackedVideoIds, sequenceByVideoId, onFilter: () => {}, onSort: () => {},
+    onLoadMore: () => {}, onToggle: () => {}, onFollow: () => {} })
+  const link = view.querySelector<HTMLAnchorElement>('.video-sequence-link')
+  assert.equal(link?.textContent, 'Ver sequência (+1)')
+  assert.equal(link?.getAttribute('href'), `#videos/story/${storyId}`)
+  assert.match(link?.title ?? '', /aguardando confirmação/)
 }))
 
 test('parar acompanhamento atualiza só a história da proprietária', async () => {

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Channel, Video, VideoState } from '../../shared/model.ts'
 
 export interface SummaryRow { video: Video; addedAt: string }
-export interface SummaryData { rows: SummaryRow[] }
+export interface SummaryData { rows: SummaryRow[]; lastCollectionAt: string | null }
 
 interface StateRow extends VideoState { created_at: string }
 interface SavedRow {
@@ -14,6 +14,9 @@ interface SavedRow {
 export async function loadSummary(
   db: SupabaseClient, userId: string, channels: Channel[]
 ): Promise<SummaryData> {
+  const latest = await db.from('sync_runs').select('finished_at').eq('status', 'success')
+    .not('finished_at', 'is', null).order('finished_at', { ascending: false }).limit(1).maybeSingle()
+  if (latest.error) throw new Error(latest.error.message)
   const states: StateRow[] = []
   const saved: SavedRow[] = []
   for (let offset = 0; ; offset += 500) {
@@ -64,5 +67,5 @@ export async function loadSummary(
       }
     })
   }
-  return { rows }
+  return { rows, lastCollectionAt: latest.data?.finished_at ?? null }
 }

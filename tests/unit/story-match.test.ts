@@ -19,6 +19,19 @@ test('detecta a parte seguinte com nome da obra e canal iguais', () => {
   assert.match(result?.reason ?? '', /numeração seguinte/)
 })
 
+test('detecta continuação com número sobrescrito no fim do título', () => {
+  const title = 'O Rei Mais Forte do Mundo Humano RENASCE no Mundo da Magia Para se Tornar o Rei da MAGIA - Manhwa'
+  const pattern: TrackedPattern = { title, aliases: [], channelIds: ['mattz'],
+    lastPosition: null, latestPublishedAt: '2026-08-19T21:00:23Z' }
+  const next = video(title.replace('MAGIA -', 'MAGIA²² -'), 'mattz')
+  next.publishedAt = '2026-11-11T21:00:30Z'
+  assert.deepEqual(parseStoryPosition(next.title),
+    { kind: 'part', first: 22, last: 22, season: null })
+  assert.equal(proposeStoryMatch(pattern, next)?.position?.last, 22)
+  assert.equal(proposeStoryMatch(pattern, { ...next, channelId: 'other' })?.confidence, 'média')
+  assert.equal(proposeStoryMatch(pattern, { ...next, publishedAt: pattern.latestPublishedAt }), null)
+})
+
 test('detecta títulos de chamada diferentes quando mantêm o nome da obra', () => {
   const pattern = { ...story, title: 'Frost & Greyson', lastPosition: {
     kind: 'part' as const, first: 7, last: 7, season: null

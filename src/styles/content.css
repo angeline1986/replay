@@ -59,6 +59,9 @@
 .video-body { padding: 13px; }
 .video-body h2 { min-height: 38px; margin: 3px 0 7px; font-size: 15px; line-height: 1.4; }
 .video-meta { margin: 0; color: var(--fm-text-muted); font-size: 12px; }
+.video-sequence-link { align-self: flex-start; margin-top: 10px; color: var(--fm-primary);
+  font-size: 12px; font-weight: 700; text-decoration: none; }
+.video-sequence-link:hover { text-decoration: underline; }
 .new-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--fm-primary-soft); color: var(--fm-primary); font-size: 11px; font-weight: 750; }
 .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .card-actions button, .channel-actions button {

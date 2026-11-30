@@ -64,13 +64,22 @@ export function parseStoryPosition(title: string): StoryPosition | null {
       season: Number(seasonEpisode[1]) } : null
   }
   const match = value.match(/\b(parte|part|pt|episodio|episode|ep|capitulo|chapter|chap)\s*0*(\d{1,4})(?:\s*[-–]\s*0*(\d{1,4}))?\b/)
-  if (!match) return null
+  if (!match) {
+    const superscript = superscriptSuffix(title)
+    if (!superscript) return null
+    const number = Number(superscript.normalize('NFKD'))
+    return number > 0 ? { kind: 'part', first: number, last: number, season: null } : null
+  }
   const first = Number(match[2])
   const last = match[3] ? Number(match[3]) : first
   if (first < 1 || last < first) return null
   const kind = /^(parte|part|pt)$/.test(match[1]) ? 'part'
     : /^(episodio|episode|ep)$/.test(match[1]) ? 'episode' : 'chapter'
   return { kind, first, last, season: null }
+}
+
+function superscriptSuffix(title: string): string | null {
+  return title.match(/\p{L}([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,4})(?=\s*(?:[-–]\s*(?:manhwa|manhua|manga)(?:\s+recap)?)?\s*$)/iu)?.[1] ?? null
 }
 
 export function suggestStoryName(title: string): string {
@@ -100,7 +109,8 @@ function fuzzyAlias(aliases: string[], title: string): string | null {
 }
 
 function titleCore(value: string): string {
-  return normalizeStoryText(value.replace(/^\s*[|[(]\s*\d{1,4}(?:\s*[-–]\s*\d{1,4})?\s*[|)\]]/, ''))
+  const withoutPrefix = value.replace(/^\s*[|[(]\s*\d{1,4}(?:\s*[-–]\s*\d{1,4})?\s*[|)\]]/, '')
+  return normalizeStoryText(withoutPrefix.replace(/(?<=\p{L})[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,4}(?=\s*(?:[-–]\s*(?:manhwa|manhua|manga)(?:\s+recap)?)?\s*$)/giu, ''))
 }
 
 function sharedWorkTerms(a: string, b: string): boolean {

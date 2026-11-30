@@ -156,6 +156,9 @@ export function summaryView(options: SummaryOptions): HTMLElement {
   const root = element('section', 'content summary-page')
   const heading = element('div', 'favorites-toolbar')
   heading.append(element('h1', '', 'Resumo'))
+  const collection = element('p', 'summary-collection', options.load
+    ? 'Última coleta: carregando…' : 'Última coleta: indisponível na demonstração')
+  heading.append(collection)
   const body = element('div', 'summary-body')
   root.append(heading, body)
   if (!options.load) {
@@ -166,9 +169,15 @@ export function summaryView(options: SummaryOptions): HTMLElement {
   } else {
     body.append(notice('Carregando resumo…'))
     void options.load().then((data) => {
+      collection.textContent = data.lastCollectionAt
+        ? `Última coleta: ${new Date(data.lastCollectionAt).toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
+        })}` : 'Nenhuma coleta concluída registrada'
       body.replaceChildren(metrics(options, options.launchCount), table(mergeStories(data.rows, options.stories), options))
-    }).catch((error: unknown) => body.replaceChildren(notice(
-      error instanceof Error ? error.message : 'Resumo indisponível.', 'error')))
+    }).catch((error: unknown) => {
+      collection.textContent = 'Última coleta: indisponível'
+      body.replaceChildren(notice(error instanceof Error ? error.message : 'Resumo indisponível.', 'error'))
+    })
   }
   return root
 }

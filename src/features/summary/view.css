@@ -1,4 +1,5 @@
 .summary-page .favorites-toolbar h1 { margin: 0; font-size: 20px; letter-spacing: -.55px; }
+.summary-collection { margin: 0 0 0 auto; color: var(--fm-text-muted); font-size: 12px; }
 .summary-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
 .summary-metric { display: flex; flex-direction: column; gap: 8px; padding: 16px;
   border: 1px solid var(--fm-border); border-radius: 11px; background: var(--fm-surface); color: var(--fm-text);

@@ -23,6 +23,7 @@ import { lookupYouTube, toggleSavedYouTube } from '../shared/saved-youtube.ts'
 import { loadMarkedPage } from './marked-page.ts'
 import { makeVideoLoader } from './video-loading.ts'
 import { sequencePage } from './sequence-page.ts'
+import { videoCardStoryInfo } from './video-card-story.ts'
 import { loadUsage, usageView } from '../features/usage/index.ts'
 import { makeFindHandlers } from './find-handlers.ts'
 import { summaryPage } from './summary-page.ts'
@@ -125,9 +126,7 @@ function render(): void {
       })
     }, authMessage))
   } else {
-    const trackedVideoIds = new Set(state.stories.groups.flatMap((group) => [
-      group.story.seed_video_id, ...group.confirmed.map((item) => item.video_id)
-    ]).filter((id): id is string => !!id))
+    const { trackedVideoIds, sequenceByVideoId } = videoCardStoryInfo(state.stories)
     main.append(state.page === 'usage' ? usageView(state.demo ? undefined : () => loadUsage(supabase!, userId))
       : state.page === 'summary' ? summaryPage(state, supabase, userId)
       : state.page === 'stories' || state.page === 'completed' ? (state.storiesError
@@ -174,7 +173,7 @@ function render(): void {
       },
       onToggle: (video, key) => { void actions.toggleVideo(video, key) },
       onToggleSaved: (video, key) => { void act(() => toggleSavedYouTube(supabase!, video, key)) },
-      onFollow: (video) => { void storyActions.follow(video) }, onUnfollow: (video) => { void storyActions.unfollowVideo(video) }, trackedVideoIds,
+      onFollow: (video) => { void storyActions.follow(video) }, onUnfollow: (video) => { void storyActions.unfollowVideo(video) }, trackedVideoIds, sequenceByVideoId,
       finder: state.page === 'favorites' ? findHandlers.favorites
         : state.page === 'queue' ? findHandlers.queue
           : state.page === 'deprioritized' ? findHandlers.deprioritized : undefined

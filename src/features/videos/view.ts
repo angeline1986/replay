@@ -6,6 +6,7 @@ import { findVideoMenu, type FindVideoOptions } from './find-menu.ts'
 import { channelPicker } from '../../shared/channel-picker.ts'
 import { selectPicker, type SelectChoice } from '../../shared/select-picker.ts'
 import { isTopVideo, topFilterPicker, type TopFilter } from '../../shared/top-filter.ts'
+import { videoSequenceLink } from './sequence-link.ts'
 
 interface VideoViewOptions {
   mode: 'favorites' | 'videos' | 'deprioritized' | 'queue'
@@ -25,6 +26,7 @@ interface VideoViewOptions {
   onFollow: (video: Video) => void
   onUnfollow?: (video: Video) => void
   trackedVideoIds: Set<string>
+  sequenceByVideoId?: Map<string, { href: string; count: number; pending: number }>
   onLoadMore: () => void
   onToggleSaved?: (video: Video, key: 'is_queued' | 'is_deprioritized') => void
   finder?: FindVideoOptions
@@ -166,6 +168,8 @@ function videoCard(
   const meta = element('p', 'video-meta', `${video.channel?.name ?? 'Canal'} · ${new Date(video.published_at).toLocaleDateString('pt-BR')}`)
   const title = element('h2', '', video.title)
   body.append(title, meta)
+  const sequence = options.sequenceByVideoId?.get(video.id)
+  if (sequence) body.append(videoSequenceLink(sequence))
   const actions = element('div', 'card-actions')
   const following = options.trackedVideoIds.has(video.id)
   const favorite = Boolean(video.state?.is_favorite)
