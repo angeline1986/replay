@@ -3,6 +3,7 @@ import { demoChannels, demoVideos } from '../shared/demo.ts'
 import { routeFromHash } from './route.ts'
 import type { StoryDashboard } from '../shared/story-model.ts'
 import type { TopFilter } from '../shared/top-filter.ts'
+import type { StorySort } from '../features/stories/toolbar.ts'
 
 export interface AppState {
   channels: Channel[]
@@ -24,7 +25,7 @@ export interface AppState {
   launchTopFilter: TopFilter
   queueTopFilter: TopFilter
   storyChannelId: string
-  storySort: 'recent' | 'az' | 'sequence'
+  storySort: StorySort
   completedChannelId: string
   completedQuery: string
   completedSort: 'recent' | 'az'

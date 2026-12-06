@@ -55,7 +55,7 @@ test('história sem sequência usa o corredor para parar acompanhamento', () => 
   stop.click()
   assert.deepEqual(events, ['s1'])
   assert.deepEqual([...view.querySelectorAll('.favorite-sort [role="option"]')]
-    .map((option) => option.textContent), ['A–Z', 'Recentes', 'Sequência'])
+    .map((option) => option.textContent), ['A–Z', 'Recentes', 'Sequência', 'Não vistos', 'Vistos'])
   assert.equal(view.querySelector('.favorite-sort .channel-picker-trigger')?.textContent, 'Recentes')
 }))
 

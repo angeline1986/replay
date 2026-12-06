@@ -80,7 +80,7 @@ test('histórias têm filtro, divisores por canal e ações de favorito e visto'
   assert.equal(first.querySelector('.follow-footer'), null)
   assert.deepEqual(events, ['demo-v1:is_favorite', 'demo-v1:is_watched'])
   assert.deepEqual(opened, [])
-  view.querySelector<HTMLButtonElement>('[aria-label="Ordenar minhas histórias"]')!.click()
+  view.querySelector<HTMLButtonElement>('[aria-label="Ordenar ou filtrar minhas histórias"]')!.click()
   view.querySelector<HTMLButtonElement>('.favorite-sort [data-channel-id="az"]')!.click()
   assert.deepEqual(sorted, ['az'])
   const select = view.querySelector<HTMLButtonElement>(`.favorite-channel-filter .channel-picker-option[data-channel-id="${demoChannels[1].id}"]`)!

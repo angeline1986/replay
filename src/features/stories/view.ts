@@ -2,7 +2,7 @@ import { button, element, notice } from '../../shared/dom.ts'
 import { iconButton } from '../videos/icons.ts'
 import { validVideoUrl, type Channel, type Video } from '../../shared/model.ts'
 import { storyChannelGroups, storyChannelId } from './groups.ts'
-import { storyToolbar } from './toolbar.ts'
+import { storyToolbar, type StorySort } from './toolbar.ts'
 import { completedSearchMenu } from './completed-search-menu.ts'
 import { findVideoMenu, type FindVideoOptions } from '../videos/find-menu.ts'
 import type { YouTubeLookupResult, YouTubeResult } from '../../shared/saved-youtube.ts'
@@ -19,8 +19,8 @@ interface StoryViewOptions {
   onChannelSelect: (id: string) => void
   query: string
   onQuery: (value: string) => void
-  sort: 'recent' | 'az' | 'sequence'
-  onSort: (value: 'recent' | 'az' | 'sequence') => void
+  sort: StorySort
+  onSort: (value: StorySort) => void
   onLookupYouTube: (input: string) => Promise<YouTubeLookupResult>
   onSaveYouTube: (video: YouTubeResult) => void
   onToggleVideo: (video: Video, key: 'is_favorite' | 'is_watched') => void
@@ -96,6 +96,10 @@ export function storiesView(options: StoryViewOptions): HTMLElement {
   const visible = source.filter((group) => {
     if (options.mode !== 'completed' && options.sort === 'sequence' &&
       group.confirmed.length + group.pending.length === 0) return false
+    if (options.mode !== 'completed' && (options.sort === 'watched' || options.sort === 'unwatched')) {
+      const cover = group.seed ?? group.confirmed[0]?.video
+      if (!cover || Boolean(cover.state?.is_watched) !== (options.sort === 'watched')) return false
+    }
     if (options.selectedChannelId && storyChannelId(group) !== options.selectedChannelId) return false
     const channel = options.channels?.find((item) => item.id === storyChannelId(group))
     if (options.mode !== 'completed' && options.topFilter === 'top-only' &&

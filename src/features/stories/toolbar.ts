@@ -6,6 +6,8 @@ import type { StoryGroup } from '../../shared/story-model.ts'
 import { storyChannelId } from './groups.ts'
 import { topFilterPicker, type TopFilter } from '../../shared/top-filter.ts'
 
+export type StorySort = 'recent' | 'az' | 'sequence' | 'unwatched' | 'watched'
+
 export function storyToolbar(options: {
   source: StoryGroup[]
   channels: Channel[]
@@ -16,8 +18,8 @@ export function storyToolbar(options: {
   onChannelSelect: (id: string) => void
   query: string
   onQuery: (value: string) => void
-  sort: 'recent' | 'az' | 'sequence'
-  onSort: (value: 'recent' | 'az' | 'sequence') => void
+  sort: StorySort
+  onSort: (value: StorySort) => void
 }): HTMLElement {
   const controls = element('div', 'favorite-toolbar-controls')
   if (options.completed) {
@@ -49,9 +51,13 @@ export function storyToolbar(options: {
     className: 'favorite-channel-filter', onChange: options.onChannelSelect }))
   controls.append(selectPicker({
     choices: [{ value: 'az', label: 'A–Z' }, { value: 'recent', label: 'Recentes' },
-      ...(options.completed ? [] : [{ value: 'sequence' as const, label: 'Sequência' }])],
+      ...(options.completed ? [] : [
+        { value: 'sequence' as const, label: 'Sequência' },
+        { value: 'unwatched' as const, label: 'Não vistos' },
+        { value: 'watched' as const, label: 'Vistos' }
+      ])],
     value: options.sort,
-    label: options.completed ? 'Ordenar histórias concluídas' : 'Ordenar minhas histórias',
+    label: options.completed ? 'Ordenar histórias concluídas' : 'Ordenar ou filtrar minhas histórias',
     className: 'favorite-sort', onChange: options.onSort
   }))
   return controls

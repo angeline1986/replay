@@ -42,3 +42,38 @@ test('Sequência mostra somente histórias com continuação e mantém o filtro 
     assert.equal(completed.querySelector('.favorite-sort [data-channel-id="sequence"]'), null)
   } finally { globalThis.document = previous; dom.window.close() }
 })
+
+test('filtros de visto seguem o vídeo do card e ficam fora de Concluídos', () => {
+  const previous = globalThis.document
+  const dom = new JSDOM('<!doctype html><html><body></body></html>')
+  globalThis.document = dom.window.document
+  try {
+    const unseen = group('nao-vista', 'none')
+    const seen = group('vista', 'none')
+    unseen.seed = { ...demoVideos[0], state: { video_id: demoVideos[0].id,
+      is_favorite: false, is_watched: false } }
+    seen.seed = { ...demoVideos[1], state: { video_id: demoVideos[1].id,
+      is_favorite: false, is_watched: true } }
+    const unavailable = { ...group('sem-video', 'none'), seed: null }
+    let selected = ''
+    const options = { data: { groups: [unseen, seen, unavailable], completed: [seen], pendingCount: 0 },
+      channels: demoChannels, selectedChannelId: '', onChannelSelect: () => {},
+      query: '', onQuery: () => {}, sort: 'recent' as const,
+      onSort: (value: string) => { selected = value },
+      onLookupYouTube: async () => { throw Error('unused') }, onSaveYouTube: () => {},
+      onToggleVideo: () => {}, onOpenSequence: () => {}, onComplete: () => {} }
+    const active = storiesView(options)
+    active.querySelector<HTMLButtonElement>('.favorite-sort [data-channel-id="unwatched"]')!.click()
+    assert.equal(selected, 'unwatched')
+    for (const [sort, expected] of [['unwatched', 'nao-vista'], ['watched', 'vista']] as const) {
+      const filtered = storiesView({ ...options, sort })
+      assert.equal(filtered.querySelector('.favorite-sort .channel-picker-trigger')?.textContent,
+        sort === 'watched' ? 'Vistos' : 'Não vistos')
+      assert.equal(filtered.querySelector('.favorite-total')?.textContent, '1')
+      assert.equal(filtered.querySelector<HTMLElement>('.follow-card')?.dataset.storyId, expected)
+    }
+    const completed = storiesView({ ...options, mode: 'completed' })
+    assert.equal(completed.querySelector('.favorite-sort [data-channel-id="unwatched"]'), null)
+    assert.equal(completed.querySelector('.favorite-sort [data-channel-id="watched"]'), null)
+  } finally { globalThis.document = previous; dom.window.close() }
+})
