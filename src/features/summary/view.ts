@@ -79,7 +79,7 @@ function table(rows: SummaryRow[], options: SummaryOptions): HTMLElement {
     channels.set(id, { id, name: monitored?.name ?? video.channel?.name ?? 'Canal',
       is_top: Boolean(monitored?.is_top) })
   }
-  let selectedChannel = '', selectedMark: 'all' | IconName = 'all'
+  let selectedChannel = '', selectedMark: 'all' | IconName = 'all', selectedVideo = ''
   const markChoices: SelectChoice<'all' | IconName>[] = [
     { value: 'all', label: 'Marcações' }, { value: 'star', label: 'Favoritos' },
     { value: 'eye', label: 'Vistos' }, { value: 'runner', label: 'Acompanhando' },
@@ -101,13 +101,25 @@ function table(rows: SummaryRow[], options: SummaryOptions): HTMLElement {
   const header = element('tr')
   const channelHeading = element('th')
   channelHeading.append(channelFilter)
+  const videoHeading = element('th')
+  const videoHeadingContent = element('div', 'summary-video-heading')
+  const videoSearch = element('input', 'summary-video-search')
+  videoSearch.type = 'search'
+  videoSearch.placeholder = 'Buscar vídeo…'
+  videoSearch.setAttribute('aria-label', 'Filtrar tabela por título do vídeo')
+  videoSearch.addEventListener('input', () => {
+    selectedVideo = videoSearch.value.trim().toLocaleLowerCase('pt-BR')
+    applyFilters()
+  })
+  videoHeadingContent.append(element('span', '', 'Vídeo'), videoSearch)
+  videoHeading.append(videoHeadingContent)
   const markHeading = element('th')
   markHeading.append(markFilter)
-  header.append(channelHeading, element('th', '', 'Vídeo'),
+  header.append(channelHeading, videoHeading,
     element('th', '', 'Data da adição'), markHeading)
   head.append(header)
   const body = element('tbody')
-  const entries: { row: HTMLTableRowElement; channelId: string; icons: IconName[] }[] = []
+  const entries: { row: HTMLTableRowElement; channelId: string; title: string; icons: IconName[] }[] = []
   for (const { video, addedAt } of rows) {
     const row = element('tr')
     const channel = options.channels.find((item) => item.id === video.channel_id ||
@@ -133,6 +145,7 @@ function table(rows: SummaryRow[], options: SummaryOptions): HTMLElement {
     row.append(markCell)
     body.append(row)
     entries.push({ row, channelId: channel?.id ?? video.channel_id,
+      title: video.title.toLocaleLowerCase('pt-BR'),
       icons: videoMarks.map((mark) => mark.icon) })
   }
   table.append(head, body)
@@ -142,7 +155,8 @@ function table(rows: SummaryRow[], options: SummaryOptions): HTMLElement {
     let visible = 0
     for (const entry of entries) {
       entry.row.hidden = Boolean((selectedChannel && entry.channelId !== selectedChannel) ||
-        (selectedMark !== 'all' && !entry.icons.includes(selectedMark)))
+        (selectedMark !== 'all' && !entry.icons.includes(selectedMark)) ||
+        (selectedVideo && !entry.title.includes(selectedVideo)))
       if (!entry.row.hidden) visible++
     }
     empty.hidden = visible > 0

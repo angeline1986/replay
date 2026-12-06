@@ -33,6 +33,11 @@
   width: 5px; height: 5px; margin-right: 3px; border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
 .summary-table th .summary-mark-filter .channel-picker-menu { right: 0; left: auto; }
+.summary-video-heading { display: flex; align-items: center; gap: 9px; }
+.summary-video-search { box-sizing: border-box; width: 100%; max-width: 220px; min-width: 0;
+  padding: 6px 9px; border: 1px solid var(--fm-border-control); border-radius: 7px;
+  background: var(--fm-surface); color: var(--fm-text); font: inherit; font-weight: 400; letter-spacing: normal; }
+.summary-video-search:focus-visible { outline: none; box-shadow: var(--fm-focus-ring); }
 .summary-table td:first-child { font-weight: 650; overflow-wrap: anywhere; }
 .summary-table td:nth-child(3) { color: var(--fm-text-muted); white-space: nowrap; }
 .summary-table a { display: -webkit-box; -webkit-box-orient: vertical;
@@ -51,6 +56,7 @@
   .summary-table th, .summary-table td { padding-right: 12px; padding-left: 12px; }
 }
 @media (max-width: 850px) {
+  .summary-video-search { max-width: 170px; }
   .summary-table-scroll { overflow-x: auto; }
   .summary-table-scroll:has(.channel-picker-menu:not([hidden])) { overflow: visible; }
 }

@@ -44,7 +44,7 @@ test('Resumo fica antes de Consumo e mostra contagens e vídeos marcados', async
   } finally { globalThis.document = previous; dom.window.close() }
 })
 
-test('Resumo filtra a tabela por canal e marcação sem recarregar dados', () => {
+test('Resumo combina busca por título com filtros de canal e marcação sem recarregar dados', () => {
   const previous = globalThis.document
   const dom = new JSDOM('<!doctype html><html><body></body></html>')
   globalThis.document = dom.window.document
@@ -64,13 +64,21 @@ test('Resumo filtra a tabela por canal e marcação sem recarregar dados', () =>
     const channelFilter = view.querySelector('thead th:first-child .summary-channel-filter')!
     assert.ok(channelFilter.querySelector('[title="Ateliê Criativo"] .channel-picker-trophy'))
     const markFilter = view.querySelector('thead th:last-child .summary-mark-filter')!
+    const videoSearch = view.querySelector<HTMLInputElement>('thead th:nth-child(2) .summary-video-search')!
+    assert.equal(videoSearch.getAttribute('aria-label'), 'Filtrar tabela por título do vídeo')
     assert.equal(channelFilter.querySelector('.channel-picker-trigger')?.textContent, 'Canal')
     assert.equal(markFilter.querySelector('.channel-picker-trigger')?.textContent, 'Marcações')
     const select = (filter: Element, id: string) => {
       (filter.querySelector(`[data-channel-id="${id}"]`) as HTMLElement).click()
     }
-    select(channelFilter, demoChannels[0].id)
     const rows = [...view.querySelectorAll<HTMLTableRowElement>('tbody tr')]
+    videoSearch.value = 'EXPERIMENTOS'
+    videoSearch.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    assert.deepEqual(rows.map((row) => row.hidden), [true, false])
+    select(channelFilter, demoChannels[0].id)
+    assert.deepEqual(rows.map((row) => row.hidden), [true, true])
+    videoSearch.value = ''
+    videoSearch.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     assert.deepEqual(rows.map((row) => row.hidden), [false, true])
     select(markFilter, 'hourglass')
     assert.equal(view.querySelector('.summary-table-scroll')?.hasAttribute('hidden'), false)
