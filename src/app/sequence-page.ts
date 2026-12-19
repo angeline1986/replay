@@ -1,3 +1,4 @@
+import type { VideoManagement } from '../features/videos/options-menu.ts'
 import { sequenceView } from '../features/stories/sequence-view.ts'
 import type { StoryDashboard } from '../shared/story-model.ts'
 import type { makeActions } from './actions.ts'
@@ -6,9 +7,9 @@ import { state } from './state.ts'
 
 export function sequencePage(
   data: StoryDashboard, id: string,
-  actions: ReturnType<typeof makeActions>, stories: ReturnType<typeof makeStoryActions>
+  actions: ReturnType<typeof makeActions>, stories: ReturnType<typeof makeStoryActions>, management: VideoManagement = {}
 ): HTMLElement {
-  return sequenceView({ data, id, onBack: () => { location.hash = '#stories' },
+  return sequenceView({ ...management, data, id, onBack: () => { location.hash = '#stories' },
     onUnfollow: (story) => { void stories.unfollow(story).then(() => {
       if (!state.stories.groups.some((group) => group.story.id === story.id)) location.hash = '#stories'
     }) },

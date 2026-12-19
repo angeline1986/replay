@@ -1,3 +1,4 @@
+import { markStoryWatched } from '../shared/video-state.ts'
 import { state } from './state.ts'
 import { supabase } from '../shared/api.ts'
 import { attachStoryVideo, decideCandidate, followStory, renameStory, setStoryCompleted, unfollowStory } from '../shared/stories-api.ts'
@@ -142,6 +143,7 @@ export function makeStoryActions(hooks: Hooks) {
       const to = completed ? state.stories.completed : state.stories.groups
       const group = from.find((item) => item.story.id === story.id)
       if (!group) return
+      if (completed) markStoryWatched(group)
       story.completed_at = completed ? new Date().toISOString() : null
       story.is_followed = !completed
       from.splice(from.indexOf(group), 1)

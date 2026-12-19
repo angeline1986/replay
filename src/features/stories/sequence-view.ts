@@ -1,10 +1,11 @@
+import { videoOptions, type VideoManagement } from '../videos/options-menu.ts'
 import { button, element, notice } from '../../shared/dom.ts'
 import { validVideoUrl, type Video } from '../../shared/model.ts'
 import { parseStoryPosition } from '../../shared/story-match.ts'
 import { iconButton } from '../videos/icons.ts'
 import type { StoryCandidate, StoryDashboard, StoryGroup, TrackedStory } from '../../shared/story-model.ts'
 
-interface SequenceOptions {
+interface SequenceOptions extends VideoManagement {
   data: StoryDashboard
   id: string
   onBack: () => void
@@ -56,12 +57,12 @@ function sequenceCard(video: Video, options: SequenceOptions, story: TrackedStor
       () => options.onToggle(video, 'is_favorite'), favorite),
     iconButton(watched ? 'Marcar como não visto' : 'Marcar como visto', watched ? 'eye' : 'eye-slash',
       () => options.onToggle(video, 'is_watched'), watched), follow,
-    iconButton(queued ? 'Remover da fila de espera' : 'Adicionar à fila de espera', 'hourglass',
+    iconButton(queued ? 'Remover da fila de espera' : watched ? 'Rever: adicionar à fila e marcar como não visto' : 'Adicionar à fila de espera', 'hourglass',
       () => options.onToggle(video, 'is_queued'), queued),
     iconButton(deprioritized ? 'Remover dos despriorizados' : 'Despriorizar vídeo', 'heart-crack',
       () => options.onToggle(video, 'is_deprioritized'), deprioritized)
   )
-  body.append(title, meta, actions)
+  body.append(title, meta, actions, videoOptions(video, options))
   card.append(art, body)
   if (candidate) {
     const decision = element('div', 'sequence-decision')

@@ -1,3 +1,4 @@
+import { toggledVideoState } from '../shared/video-state.ts'
 import { state } from './state.ts'
 import { addChannel, removeChannel, requestChannel, saveVideoState, setChannelActive, setChannelTop, supabase } from '../shared/api.ts'
 import { validChannelId, type Channel, type Video } from '../shared/model.ts'
@@ -36,19 +37,19 @@ export function makeActions(hooks: Hooks) {
   }
 
   async function toggleVideo(video: Video, key: 'is_favorite' | 'is_watched' | 'is_deprioritized' | 'is_queued'): Promise<void> {
+    if (state.busy) return
     const db = supabase
     if (video.external && !state.demo && db) {
       await hooks.act(async () => {
         const stored = await promoteSavedVideo(db, hooks.userId(), video, importChannelNow)
-        stored.state![key] = !stored.state![key]
+        stored.state = toggledVideoState(stored, key)
         await saveVideoState(hooks.userId(), stored)
       })
       return
     }
-    video.state ??= { video_id: video.id, is_favorite: false, is_watched: false }
-    video.state[key] = !video.state[key]
-    if (state.demo) { hooks.render(); return }
-    await hooks.act(() => saveVideoState(hooks.userId(), video))
+    const next = { ...video, state: toggledVideoState(video, key) }
+    if (state.demo) { video.state = next.state; hooks.render(); return }
+    await hooks.act(async () => { await saveVideoState(hooks.userId(), next); video.state = next.state })
   }
 
   async function addYouTubeVideo(video: YouTubeResult, mode: 'queue' | 'deprioritized'): Promise<void> {

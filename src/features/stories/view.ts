@@ -1,3 +1,4 @@
+import { videoOptions, type VideoManagement } from '../videos/options-menu.ts'
 import { button, element, notice } from '../../shared/dom.ts'
 import { iconButton } from '../videos/icons.ts'
 import { validVideoUrl, type Channel, type Video } from '../../shared/model.ts'
@@ -9,7 +10,7 @@ import type { YouTubeLookupResult, YouTubeResult } from '../../shared/saved-yout
 import type { StoryDashboard, TrackedStory } from '../../shared/story-model.ts'
 import { isTopChannel, type TopFilter } from '../../shared/top-filter.ts'
 
-interface StoryViewOptions {
+interface StoryViewOptions extends VideoManagement {
   data: StoryDashboard
   mode?: 'active' | 'completed'
   channels?: Channel[]
@@ -81,6 +82,7 @@ function storyCard(group: StoryDashboard['groups'][number], options: StoryViewOp
   const tags = element('div', 'follow-tags')
   tags.append(videoActions(cover, group.story, options))
   info.append(tags)
+  if (cover) info.append(videoOptions(cover, options))
   card.append(info)
   const footer = element('div', 'follow-footer')
   const continuations = group.confirmed.length + group.pending.length

@@ -126,7 +126,7 @@ export async function saveVideoState(userId: string, video: Video): Promise<void
   const { error } = await client().from('user_video_state').upsert({
     user_id: userId, video_id: video.id,
     is_favorite: state.is_favorite, is_watched: state.is_watched,
-    is_deprioritized: state.is_deprioritized ?? false, is_queued: state.is_queued ?? false,
+    is_deprioritized: state.is_deprioritized ?? false, is_queued: state.is_watched ? false : state.is_queued ?? false,
     watched_at: state.is_watched ? new Date().toISOString() : null
   }, { onConflict: 'user_id,video_id' })
   if (error) throw new Error(error.message)

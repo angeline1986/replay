@@ -159,7 +159,8 @@ export async function loadStoryDashboard(
         .sort((a, b) => Date.parse(a.video.published_at) - Date.parse(b.video.published_at)),
       pending: related.filter((item) => item.status === 'pending') }
   })
-  const active = groups.filter((group) => group.story.is_followed)
-  return { groups: active, completed: groups.filter((group) => Boolean(group.story.completed_at)),
+  const visibleGroups = groups.filter((group) => group.seed || group.confirmed.length || group.pending.length)
+  const active = visibleGroups.filter((group) => group.story.is_followed)
+  return { groups: active, completed: visibleGroups.filter((group) => Boolean(group.story.completed_at)),
     pendingCount: active.reduce((total, group) => total + group.pending.length, 0) }
 }

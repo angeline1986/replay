@@ -1,5 +1,5 @@
 export interface Route {
-  page: 'favorites' | 'videos' | 'channels' | 'stories' | 'completed' | 'deprioritized' | 'queue' | 'summary' | 'usage'
+  page: 'favorites' | 'videos' | 'channels' | 'stories' | 'completed' | 'deprioritized' | 'queue' | 'summary' | 'usage' | 'trash'
   channelId: string
 }
 
@@ -13,6 +13,7 @@ export function routeFromHash(hash: string): Route {
   if (hash === '#deprioritized') return { page: 'deprioritized', channelId: '' }
   if (hash === '#queue') return { page: 'queue', channelId: '' }
   if (hash === '#summary') return { page: 'summary', channelId: '' }
+  if (hash === '#trash') return { page: 'trash', channelId: '' }
   if (hash === '#usage') return { page: 'usage', channelId: '' }
   if (storySequenceId(hash)) return { page: 'videos', channelId: '' }
   const channelId = hash.match(new RegExp(`^#videos/(${uuid})(?:/marked)?$`))?.[1] ?? ''

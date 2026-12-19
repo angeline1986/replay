@@ -1,3 +1,4 @@
+import { videoOptions, type VideoManagement } from './options-menu.ts'
 import { button, element, notice } from '../../shared/dom.ts'
 import { filterVideos, validVideoUrl, type Channel, type Video, type VideoFilter } from '../../shared/model.ts'
 import { iconButton } from './icons.ts'
@@ -8,7 +9,7 @@ import { selectPicker, type SelectChoice } from '../../shared/select-picker.ts'
 import { isTopVideo, topFilterPicker, type TopFilter } from '../../shared/top-filter.ts'
 import { videoSequenceLink } from './sequence-link.ts'
 
-interface VideoViewOptions {
+interface VideoViewOptions extends VideoManagement {
   mode: 'favorites' | 'videos' | 'deprioritized' | 'queue'
   videos: Video[]
   highlights?: Video[]
@@ -185,14 +186,14 @@ function videoCard(
     iconButton(watched ? 'Marcar como não visto' : 'Marcar como visto',
       watched ? 'eye' : 'eye-slash', () => options.onToggle(video, 'is_watched'), watched),
     follow,
-    iconButton(queued ? 'Remover da fila de espera' : 'Adicionar à fila de espera',
+    iconButton(queued ? 'Remover da fila de espera' : watched ? 'Rever: adicionar à fila e marcar como não visto' : 'Adicionar à fila de espera',
       'hourglass', () => video.external ? options.onToggleSaved?.(video, 'is_queued')
         : options.onToggle(video, 'is_queued'), queued),
     iconButton(deprioritized ? 'Remover dos despriorizados' : 'Despriorizar vídeo',
       'heart-crack', () => video.external ? options.onToggleSaved?.(video, 'is_deprioritized')
         : options.onToggle(video, 'is_deprioritized'), deprioritized)
   )
-  body.append(actions)
+  body.append(actions, videoOptions(video, options))
   card.append(body)
   return card
 }

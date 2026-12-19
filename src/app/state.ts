@@ -18,7 +18,7 @@ export interface AppState {
   storiesError: string
   hasMore: boolean
   filter: VideoFilter
-  page: 'favorites' | 'videos' | 'channels' | 'stories' | 'completed' | 'deprioritized' | 'queue' | 'summary' | 'usage'
+  page: 'favorites' | 'videos' | 'channels' | 'stories' | 'completed' | 'deprioritized' | 'queue' | 'summary' | 'usage' | 'trash'
   sort: 'recent' | 'az'
   channelTopFilter: TopFilter
   storyTopFilter: TopFilter

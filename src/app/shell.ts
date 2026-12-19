@@ -22,7 +22,8 @@ export function sidebarView(
       ['queue', '', 'Fila de espera'],
       ['deprioritized', '', 'Despriorizados'],
       ['summary', '▤', 'Resumo'],
-      ['usage', '▥', 'Consumo']
+      ['usage', '▥', 'Consumo'],
+      ['trash', '♲', 'Lixeira']
     ] as const) {
       const link = element('a')
       const icon = element('span', 'nav-icon', symbol)

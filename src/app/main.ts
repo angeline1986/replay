@@ -1,3 +1,5 @@
+import '../features/videos/options-menu.css'
+import { videoManagement, trashPage } from './video-management.ts'
 import { syncRequestLoader } from '../shared/splash.ts'
 import '../features/stories/view.css'
 import '../styles/base.css'
@@ -27,8 +29,7 @@ import { videoCardStoryInfo } from './video-card-story.ts'
 import { loadUsage, usageView } from '../features/usage/index.ts'
 import { makeFindHandlers } from './find-handlers.ts'
 import { summaryPage } from './summary-page.ts'
-const root = document.querySelector<HTMLElement>('#app')!
-let userId = '', authMessage = ''
+const root = document.querySelector<HTMLElement>('#app')!; let userId = '', authMessage = ''
 const channelPages = new ChannelPages(), loadMore = makeVideoLoader(channelPages, () => userId, render)
 const actions = makeActions({ render, act, userId: () => userId }), storyActions = makeStoryActions({ render, act, userId: () => userId }),
   findHandlers = makeFindHandlers({ actions, storyActions, userId: () => userId, render })
@@ -64,8 +65,7 @@ const auth = createAuthGate({
 async function refresh(): Promise<void> {
   if (state.demo || !userId) return
   const data = await loadDashboard(userId)
-  state.channels = data.channels
-  state.requests = data.requests
+  state.channels = data.channels; state.requests = data.requests
   state.videos = data.videos
   state.highlights = data.highlights
   state.favoriteVideos = data.favorites
@@ -127,10 +127,11 @@ function render(): void {
     }, authMessage))
   } else {
     const { trackedVideoIds, sequenceByVideoId } = videoCardStoryInfo(state.stories)
-    main.append(state.page === 'usage' ? usageView(state.demo ? undefined : () => loadUsage(supabase!, userId))
+    const management = videoManagement(userId, act, () => channelPages.reset())
+    main.append(state.page === 'trash' ? trashPage(userId, refresh) : state.page === 'usage' ? usageView(state.demo ? undefined : () => loadUsage(supabase!, userId))
       : state.page === 'summary' ? summaryPage(state, supabase, userId)
       : state.page === 'stories' || state.page === 'completed' ? (state.storiesError
-      ? notice(state.storiesError, 'error') : storiesView({
+      ? notice(state.storiesError, 'error') : storiesView({ ...management,
         data: state.stories, mode: state.page === 'completed' ? 'completed' : 'active',
         topFilter: state.storyTopFilter, onTopFilter: (value) => { state.storyTopFilter = value; render() },
         selectedChannelId: state.page === 'completed' ? state.completedChannelId : state.storyChannelId,
@@ -142,7 +143,7 @@ function render(): void {
         onComplete: (story, completed) => { void storyActions.complete(story, completed) },
         onUnfollow: (story) => { void storyActions.unfollow(story) }, onToggleVideo: (video, key) => { void actions.toggleVideo(video, key) }, channels: state.channels, finder: findHandlers.stories
       })) : state.page !== 'channels' ? (storySequenceId(location.hash)
-      ? sequencePage(state.stories, storySequenceId(location.hash), actions, storyActions) : videoView({
+      ? sequencePage(state.stories, storySequenceId(location.hash), actions, storyActions, management) : videoView({ ...management,
       mode: state.page, videos: state.filter.status === 'marked' ? state.markedVideos
         : channelPages.videos(channelBase(state.videos, state.filter.channelId), state.filter.channelId), highlights: state.highlights,
       favoriteVideos: state.demo ? state.videos.filter((v) => v.state?.is_favorite) : state.favoriteVideos,

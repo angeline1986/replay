@@ -110,8 +110,8 @@ export async function saveYouTubeToCollection(
     if (current.error) throw new Error(current.error.message)
     const { error } = await db.from('user_video_state').upsert({
       user_id: userId, video_id: monitored.data.id,
-      is_favorite: current.data?.is_favorite ?? false, is_watched: current.data?.is_watched ?? false,
-      watched_at: current.data?.watched_at ?? null,
+      is_favorite: current.data?.is_favorite ?? false, is_watched: flag === 'is_queued' ? false : current.data?.is_watched ?? false,
+      watched_at: flag === 'is_queued' ? null : current.data?.watched_at ?? null,
       is_deprioritized: Boolean(current.data?.is_deprioritized || saved.data?.is_deprioritized),
       is_queued: Boolean(current.data?.is_queued || saved.data?.is_queued), [flag]: true,
       queued_at: current.data?.is_queued ? current.data.queued_at : saved.data?.is_queued
