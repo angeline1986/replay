@@ -20,13 +20,15 @@ test('remoção exige confirmação explícita e permite cancelar com segurança
       trigger.focus()
       return confirmVideoRemoval('<img src=x onerror=alert(1)> Título do vídeo')
     }
-    for (const action of ['cancel', 'escape', 'close', 'navigate', 'confirm']) {
+    for (const action of ['cancel', 'escape', 'navigate', 'confirm']) {
       const pending = open()
       const dialog = document.querySelector<HTMLDialogElement>('dialog')!
       assert.equal(dialog.open, true)
       assert.equal(document.querySelectorAll('dialog').length, 1)
       assert.equal(dialog.querySelector('img'), null)
       assert.match(dialog.querySelector('.remove-dialog-video')?.textContent ?? '', /<img/)
+      assert.equal(dialog.querySelector('.ghost')?.textContent, 'Não')
+      assert.equal(dialog.querySelector('.primary')?.textContent, 'Sim')
       assert.equal(document.activeElement, dialog.querySelector('.ghost'))
       assert.equal(document.documentElement.style.overflow, 'hidden')
       assert.equal(await confirmVideoRemoval('Segundo clique'), false)
@@ -36,8 +38,7 @@ test('remoção exige confirmação explícita e permite cancelar com segurança
       assert.equal(settled, false, 'abrir a confirmação não autoriza remover')
       if (action === 'escape') dialog.dispatchEvent(new dom.window.Event('cancel', { cancelable: true }))
       else if (action === 'navigate') window.dispatchEvent(new dom.window.Event('hashchange'))
-      else dialog.querySelector<HTMLButtonElement>(action === 'confirm' ? '.primary'
-        : action === 'close' ? '.remove-dialog-close' : '.ghost')!.click()
+      else dialog.querySelector<HTMLButtonElement>(action === 'confirm' ? '.primary' : '.ghost')!.click()
       assert.equal(await pending, action === 'confirm')
       assert.equal(document.querySelector('dialog'), null)
       assert.equal(document.documentElement.style.overflow, '')
