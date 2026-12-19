@@ -1,4 +1,4 @@
-import { videoOptions, type VideoManagement } from '../videos/options-menu.ts'
+import { appendRemoveButton, type VideoManagement } from '../videos/remove-button.ts'
 import { button, element, notice } from '../../shared/dom.ts'
 import { validVideoUrl, type Video } from '../../shared/model.ts'
 import { parseStoryPosition } from '../../shared/story-match.ts'
@@ -62,7 +62,8 @@ function sequenceCard(video: Video, options: SequenceOptions, story: TrackedStor
     iconButton(deprioritized ? 'Remover dos despriorizados' : 'Despriorizar vídeo', 'heart-crack',
       () => options.onToggle(video, 'is_deprioritized'), deprioritized)
   )
-  body.append(title, meta, actions, videoOptions(video, options))
+  appendRemoveButton(actions, video, options)
+  body.append(title, meta, actions)
   card.append(art, body)
   if (candidate) {
     const decision = element('div', 'sequence-decision')

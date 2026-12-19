@@ -1,4 +1,4 @@
-import type { VideoManagement } from '../features/videos/options-menu.ts'
+import type { VideoManagement } from '../features/videos/remove-button.ts'
 import { sequenceView } from '../features/stories/sequence-view.ts'
 import type { StoryDashboard } from '../shared/story-model.ts'
 import type { makeActions } from './actions.ts'

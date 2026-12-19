@@ -1,4 +1,3 @@
-import '../features/videos/options-menu.css'
 import { videoManagement, trashPage } from './video-management.ts'
 import { syncRequestLoader } from '../shared/splash.ts'
 import '../features/stories/view.css'

@@ -1,4 +1,4 @@
-import { videoOptions, type VideoManagement } from '../videos/options-menu.ts'
+import { appendRemoveButton, type VideoManagement } from '../videos/remove-button.ts'
 import { button, element, notice } from '../../shared/dom.ts'
 import { iconButton } from '../videos/icons.ts'
 import { validVideoUrl, type Channel, type Video } from '../../shared/model.ts'
@@ -48,6 +48,7 @@ function videoActions(video: Video | null, story: TrackedStory, options: StoryVi
   }
   actions.append(iconButton(completed ? 'Desmarcar conclusão' : 'Concluir história', 'check-double',
     () => options.onComplete(story, !completed), completed))
+  if (video) appendRemoveButton(actions, video, options)
   return actions
 }
 
@@ -82,7 +83,6 @@ function storyCard(group: StoryDashboard['groups'][number], options: StoryViewOp
   const tags = element('div', 'follow-tags')
   tags.append(videoActions(cover, group.story, options))
   info.append(tags)
-  if (cover) info.append(videoOptions(cover, options))
   card.append(info)
   const footer = element('div', 'follow-footer')
   const continuations = group.confirmed.length + group.pending.length

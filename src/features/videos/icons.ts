@@ -1,8 +1,9 @@
 import { button } from '../../shared/dom.ts'
 
 // Ícones fornecidos pelo usuário (Font Awesome Free).
-export type IconName = 'star' | 'eye' | 'eye-slash' | 'runner' | 'heart-crack' | 'hourglass' | 'check-double'
+export type IconName = 'star' | 'eye' | 'eye-slash' | 'runner' | 'heart-crack' | 'hourglass' | 'check-double' | 'trash'
 const suppliedIcons: Partial<Record<IconName, string>> = {
+  trash: new URL('../../assets/icons/trash.svg', import.meta.url).href,
   'heart-crack': new URL('../../assets/icons/heart-crack-solid-full.svg', import.meta.url).href,
   hourglass: new URL('../../assets/icons/hourglass-half-solid-full.svg', import.meta.url).href,
   'check-double': new URL('../../assets/icons/check-double-solid-full.svg', import.meta.url).href

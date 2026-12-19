@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { validVideoUrl, type Video } from './model.ts'
+import type { Video } from './model.ts'
 
 export interface TrashedVideo {
   youtube_video_id: string
@@ -32,21 +32,4 @@ export async function loadTrash(db: SupabaseClient, userId: string): Promise<Tra
     rows.push(...(data ?? []))
     if (!data || data.length < 500) return rows
   }
-}
-
-export async function checkVideoAvailability(db: SupabaseClient, video: Video): Promise<string> {
-  // Consulta sempre o YouTube; os metadados locais podem estar desatualizados.
-  const { data, error } = await db.functions.invoke('lookup-youtube-video', {
-    body: { url: validVideoUrl(video.youtube_video_id) }
-  })
-  if (error) {
-    if (error.context?.status === 404) {
-      return 'Vídeo público não encontrado. Pode estar privado, excluído ou indisponível. Confira no YouTube antes de remover.'
-    }
-    throw new Error('Não foi possível verificar agora. Tente novamente; o vídeo foi mantido.')
-  }
-  if (data?.youtube_video_id !== video.youtube_video_id || !data?.title) {
-    throw new Error('Resposta inesperada do YouTube. Tente novamente; o vídeo foi mantido.')
-  }
-  return 'Vídeo público encontrado no YouTube. A reprodução pode depender das restrições do YouTube.'
 }

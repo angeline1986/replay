@@ -1,4 +1,4 @@
-import { videoOptions, type VideoManagement } from './options-menu.ts'
+import { appendRemoveButton, type VideoManagement } from './remove-button.ts'
 import { button, element, notice } from '../../shared/dom.ts'
 import { filterVideos, validVideoUrl, type Channel, type Video, type VideoFilter } from '../../shared/model.ts'
 import { iconButton } from './icons.ts'
@@ -193,7 +193,8 @@ function videoCard(
       'heart-crack', () => video.external ? options.onToggleSaved?.(video, 'is_deprioritized')
         : options.onToggle(video, 'is_deprioritized'), deprioritized)
   )
-  body.append(actions, videoOptions(video, options))
+  appendRemoveButton(actions, video, options)
+  body.append(actions)
   card.append(body)
   return card
 }

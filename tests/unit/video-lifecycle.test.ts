@@ -4,8 +4,8 @@ import { JSDOM } from 'jsdom'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { demoVideos } from '../../src/shared/demo.ts'
 import { toggledVideoState, markStoryWatched } from '../../src/shared/video-state.ts'
-import { checkVideoAvailability, trashVideo, restoreVideo } from '../../src/shared/video-trash.ts'
-import { videoOptions } from '../../src/features/videos/options-menu.ts'
+import { trashVideo, restoreVideo } from '../../src/shared/video-trash.ts'
+import { videoView } from '../../src/features/videos/view.ts'
 import type { StoryGroup } from '../../src/shared/story-model.ts'
 
 test('visto sai da fila sem perder favorito; rever volta à fila como não visto', () => {
@@ -37,22 +37,6 @@ test('conclusão marca inicial e confirmados, preserva sugestões pendentes', ()
   assert.equal(pending.state.is_queued, true)
 })
 
-test('consulta real distingue ausência pública de falhas e nunca remove automaticamente', async () => {
-  const calls: unknown[] = []
-  let result: unknown = { data: { youtube_video_id: demoVideos[0].youtube_video_id, title: 'Vídeo' }, error: null }
-  const db = { functions: { invoke: async (...args: unknown[]) => { calls.push(args); return result } } } as unknown as SupabaseClient
-  assert.match(await checkVideoAvailability(db, demoVideos[0]), /público encontrado/)
-  assert.equal(calls.length, 1)
-  result = { error: { context: { status: 404 } } }
-  assert.match(await checkVideoAvailability(db, demoVideos[0]), /privado, excluído ou indisponível/)
-  for (const status of [401, 403, 429, 502]) {
-    result = { error: { context: { status } } }
-    await assert.rejects(checkVideoAvailability(db, demoVideos[0]), /vídeo foi mantido/)
-  }
-  result = { data: {}, error: null }
-  await assert.rejects(checkVideoAvailability(db, demoVideos[0]), /Resposta inesperada/)
-})
-
 test('remover grava apenas na lixeira e restaurar usa proprietário e ID do YouTube', async () => {
   const calls: unknown[] = []
   const query = { upsert: async (row: unknown) => { calls.push(row); return { error: null } },
@@ -65,19 +49,23 @@ test('remover grava apenas na lixeira e restaurar usa proprietário e ID do YouT
   assert.deepEqual(calls.slice(1), [['user_id', 'owner'], ['youtube_video_id', demoVideos[0].youtube_video_id]])
 })
 
-test('menu verifica sem acionar remoção e escapa mensagens externas', async () => {
+test('lixeira fica ao lado de despriorizar, sem menu ou verificação', () => {
   const original = globalThis.document, dom = new JSDOM('<!doctype html>')
   globalThis.document = dom.window.document
   try {
-    let removals = 0
-    const menu = videoOptions(demoVideos[0], { onRemove: () => { removals++ }, onCheck: async () => '<script>teste</script>' })
-    const buttons = menu.querySelectorAll('button')
-    buttons[0].click()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    assert.equal(menu.querySelector('script'), null)
-    assert.equal(menu.querySelector('[role="status"]')?.textContent, '<script>teste</script>')
-    assert.equal(removals, 0)
-    buttons[1].click()
-    assert.equal(removals, 1)
+    let removed = ''
+    const view = videoView({ mode: 'videos', videos: [demoVideos[0]], channels: [],
+      filter: { query: '', status: 'all', channelId: '' }, sort: 'recent', hasMore: false,
+      onFilter: () => {}, onSort: () => {}, onToggle: () => {}, onFollow: () => {},
+      onLoadMore: () => {}, trackedVideoIds: new Set(), onRemove: (video) => { removed = video.id } })
+    const remove = view.querySelector<HTMLButtonElement>('.icon-trash')!
+    assert.equal(remove.previousElementSibling?.classList.contains('icon-heart-crack'), true)
+    assert.equal(remove.getAttribute('aria-label'), 'Remover do RePlay')
+    assert.equal(remove.getAttribute('aria-pressed'), null)
+    assert.match(remove.querySelector<HTMLElement>('.supplied-svg-icon')?.style.maskImage ?? '', /trash\.svg/)
+    assert.equal(view.querySelector('.video-options'), null)
+    assert.doesNotMatch(view.textContent ?? '', /Opções do vídeo|Verificar no YouTube/)
+    remove.click()
+    assert.equal(removed, demoVideos[0].id)
   } finally { globalThis.document = original; dom.window.close() }
 })
