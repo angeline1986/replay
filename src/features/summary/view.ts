@@ -46,23 +46,24 @@ function marks(video: Video, stories: StoryDashboard): Mark[] {
   return labels
 }
 
-function metrics(options: SummaryOptions, launchCount: number): HTMLElement {
+function metrics(options: SummaryOptions, rows: SummaryRow[]): HTMLElement {
   const grid = element('div', 'summary-metrics')
   const withContinuation = [...options.stories.groups, ...options.stories.completed]
     .filter((group) => group.confirmed.length + group.pending.length > 0).length
-  const items: [string, number, string][] = [
+  const items: [string, number, string?][] = [
     ['Vídeos favoritos', options.favorites.length, '#favorites'],
+    ['Vídeos vistos', rows.filter(({ video }) => video.state?.is_watched).length],
     ['Minhas histórias', options.stories.groups.length, '#stories'],
     ['Vídeos com continuação', withContinuation, '#stories'],
     ['Canais monitorados', options.channels.length, '#channels'],
-    ['Lançamentos', launchCount, '#videos'],
+    ['Lançamentos', options.launchCount, '#videos'],
     ['Concluídos', options.stories.completed.length, '#completed'],
     ['Fila de espera', options.queued.length, '#queue'],
     ['Despriorizados', options.deprioritized.length, '#deprioritized']
   ]
   for (const [label, count, href] of items) {
-    const card = element('a', 'summary-metric')
-    card.href = href
+    const card = href ? element('a', 'summary-metric') : element('div', 'summary-metric')
+    if (href) card.setAttribute('href', href)
     card.append(element('span', '', label), element('strong', '', String(count)))
     grid.append(card)
   }
@@ -179,7 +180,8 @@ export function summaryView(options: SummaryOptions): HTMLElement {
     const rows = (options.demoVideos ?? []).filter((video) => video.state &&
       Object.entries(video.state).some(([key, value]) => key.startsWith('is_') && value))
       .map((video) => ({ video, addedAt: video.discovered_at }))
-    body.append(metrics(options, options.launchCount), table(mergeStories(rows, options.stories), options))
+    const merged = mergeStories(rows, options.stories)
+    body.append(metrics(options, merged), table(merged, options))
   } else {
     body.append(notice('Carregando resumo…'))
     void options.load().then((data) => {
@@ -187,7 +189,8 @@ export function summaryView(options: SummaryOptions): HTMLElement {
         ? `Última coleta: ${new Date(data.lastCollectionAt).toLocaleString('pt-BR', {
           timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
         })}` : 'Nenhuma coleta concluída registrada'
-      body.replaceChildren(metrics(options, options.launchCount), table(mergeStories(data.rows, options.stories), options))
+      const merged = mergeStories(data.rows, options.stories)
+      body.replaceChildren(metrics(options, merged), table(merged, options))
     }).catch((error: unknown) => {
       collection.textContent = 'Última coleta: indisponível'
       body.replaceChildren(notice(error instanceof Error ? error.message : 'Resumo indisponível.', 'error'))

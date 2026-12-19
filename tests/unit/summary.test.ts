@@ -32,7 +32,10 @@ test('Resumo fica antes de Consumo e mostra contagens e vídeos marcados', async
     await new Promise((resolve) => setTimeout(resolve, 0))
     assert.match(view.querySelector('.summary-collection')?.textContent ?? '', /29\/11\/2026, 22:47/)
     const metrics = [...view.querySelectorAll('.summary-metric')]
-    assert.equal(metrics.length, 8)
+    assert.equal(metrics.length, 9)
+    assert.equal(metrics[0].querySelector('span')?.textContent, 'Vídeos favoritos')
+    assert.equal(metrics[1].querySelector('span')?.textContent, 'Vídeos vistos')
+    assert.equal(metrics[1].querySelector('strong')?.textContent, '1')
     assert.match(metrics.find((item) => item.getAttribute('href') === '#videos')?.textContent ?? '', /41/)
     assert.match(metrics.find((item) => item.textContent?.includes('Vídeos com continuação'))?.textContent ?? '', /1/)
     const row = view.querySelector('tbody tr')!
@@ -58,6 +61,7 @@ test('Resumo combina busca por título com filtros de canal e marcação sem rec
       stories: { groups: [], completed: [], pendingCount: 0 },
       demoVideos: [favorite, queued] })
     dom.window.document.body.append(view)
+    assert.equal(view.querySelectorAll('.summary-metric')[1].querySelector('strong')?.textContent, '0')
     assert.equal(view.querySelector('.summary-table-section h2'), null)
     assert.equal(view.querySelector('.summary-table-toolbar'), null)
     assert.equal(view.querySelectorAll('tbody tr').length, 2)
