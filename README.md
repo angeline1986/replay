@@ -1,6 +1,6 @@
 # RePlay
 
-RePlay mostra somente vídeos dos canais do YouTube escolhidos pelo usuário. O frontend estático usa Supabase Auth e PostgreSQL com RLS. Um workflow do GitHub Actions está preparado para coletar vídeos pela YouTube Data API v3 às 17:00 em São Paulo e por acionamento manual limitado. Vídeos abrem no YouTube original.
+RePlay mostra somente vídeos dos canais do YouTube escolhidos pelo usuário. O frontend estático usa Supabase Auth e PostgreSQL com RLS. Um workflow do GitHub Actions está preparado para coletar vídeos pela YouTube Data API v3 às 09:00 e às 17:00 em São Paulo e por acionamento manual limitado. Vídeos abrem no YouTube original.
 
 ## Estado
 
@@ -24,4 +24,4 @@ O projeto Supabase `fxbivwcfwqdvotohzrwg`, o login GitHub, o GitHub Pages e os t
 
 ## Limites
 
-A coleta usa a YouTube Data API v3: resolve a playlist de uploads pelo ID canônico e lê até duas páginas de 50 vídeos públicos por canal ativo. Não apaga vídeos ausentes da resposta. O workflow em `.github/workflows/monitor.yml` agenda 17:00 em `America/Sao_Paulo` e oferece `Run workflow`; o limite é uma execução manual e uma automática por dia, com no máximo duas coletas totais. ID `UC…` e URL `/channel/UC…` são cadastrados diretamente. `@handle` cria uma solicitação pendente que a coleta resolve pela API. Mantenha as chaves apenas em GitHub Actions Secrets.
+A coleta usa a YouTube Data API v3: resolve a playlist de uploads pelo ID canônico e lê até duas páginas de 50 vídeos públicos por canal ativo. Não apaga vídeos ausentes da resposta. O workflow em `.github/workflows/monitor.yml` agenda 09:00 e 17:00 em `America/Sao_Paulo` e oferece `Run workflow`; o limite é uma execução manual e duas automáticas por dia, com vagas independentes e no máximo três coletas totais. ID `UC…` e URL `/channel/UC…` são cadastrados diretamente. `@handle` cria uma solicitação pendente que a coleta resolve pela API. Mantenha as chaves apenas em GitHub Actions Secrets.
