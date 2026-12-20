@@ -38,7 +38,11 @@ function details(summary: UsageSummary): HTMLElement {
   cloud.href = 'https://console.cloud.google.com/apis/api/youtube.googleapis.com/quotas'
   cloud.target = '_blank'
   cloud.rel = 'noopener noreferrer'
-  content.append(cards, quota, info, caveat, cloud)
+  content.append(cards, quota)
+  if (!summary.channels && !summary.attempts) {
+    content.append(element('p', 'usage-note', 'Nenhuma coleta ou tentativa de cadastro registrada neste dia da cota.'))
+  }
+  content.append(info, caveat, cloud)
   return content
 }
 
@@ -51,16 +55,45 @@ export function usageView(load?: () => Promise<UsageSummary>): HTMLElement {
   const body = element('div', 'usage-body')
   if (!load) body.append(notice('Consumo indisponível no modo demonstração.'))
   else {
-    const reload = button('Atualizar', () => { void refresh() }, 'ghost usage-refresh')
+    let previous: UsageSummary | undefined
+    const status = notice('')
+    status.setAttribute('aria-live', 'polite')
+    status.setAttribute('aria-atomic', 'true')
+    const reload = button('Atualizar consumo', () => { void refresh() }, 'ghost usage-refresh')
     heading.append(reload)
+    root.append(heading, status, body, element('p', 'usage-note',
+      'Atualizar consumo consulta os registros disponíveis no RePlay. A coleta de vídeos acontece separadamente.'))
     async function refresh(): Promise<void> {
+      if (reload.disabled) return
       reload.disabled = true
-      body.replaceChildren(notice('Carregando consumo…'))
-      try { body.replaceChildren(details(await load!())) }
-      catch (error) { body.replaceChildren(notice(error instanceof Error ? error.message : 'Consumo indisponível.', 'error')) }
-      finally { reload.disabled = false }
+      reload.textContent = 'Atualizando…'
+      body.setAttribute('aria-busy', 'true')
+      status.className = 'notice'
+      status.setAttribute('role', 'status')
+      status.textContent = 'Consultando consumo…'
+      try {
+        const summary = await load!()
+        const unchanged = previous && (Object.keys(summary) as (keyof UsageSummary)[])
+          .every((key) => summary[key] === previous![key])
+        body.replaceChildren(details(summary))
+        const time = new Date().toLocaleTimeString('pt-BR')
+        status.textContent = `Consumo atualizado às ${time}.` +
+          (unchanged ? ' Nenhuma alteração desde a consulta anterior.' : '')
+        previous = summary
+      } catch (error) {
+        status.className = 'notice error'
+        status.setAttribute('role', 'alert')
+        status.textContent = 'Não foi possível atualizar o consumo.' +
+          (error instanceof Error ? ` ${error.message}` : '') +
+          (previous ? ' Os valores exibidos são da última consulta bem-sucedida.' : '') + ' Tente novamente.'
+      } finally {
+        reload.disabled = false
+        reload.textContent = 'Atualizar consumo'
+        body.setAttribute('aria-busy', 'false')
+      }
     }
     void refresh()
+    return root
   }
   root.append(heading, body)
   return root
