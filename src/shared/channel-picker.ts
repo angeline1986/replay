@@ -4,6 +4,12 @@ import type { Channel } from './model.ts'
 type Choice = Pick<Channel, 'id' | 'name' | 'is_top'>
 const trophyUrl = new URL('../assets/icons/trophy-solid-full.svg', import.meta.url).href
 
+export function sortChannelChoices<T extends Choice>(choices: T[]): T[] {
+  return choices.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', {
+    sensitivity: 'base', numeric: true
+  }) || a.id.localeCompare(b.id))
+}
+
 export function channelPicker(options: {
   channels: Choice[]
   value: string

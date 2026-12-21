@@ -1,5 +1,5 @@
 import { element } from '../../shared/dom.ts'
-import { channelPicker } from '../../shared/channel-picker.ts'
+import { channelPicker, sortChannelChoices } from '../../shared/channel-picker.ts'
 import { selectPicker } from '../../shared/select-picker.ts'
 import type { Channel } from '../../shared/model.ts'
 import type { StoryGroup } from '../../shared/story-model.ts'
@@ -39,12 +39,12 @@ export function storyToolbar(options: {
   }
   if (!options.completed) controls.append(topFilterPicker(options.topFilter ?? 'all',
     (value) => options.onTopFilter?.(value)))
-  const choices = [...new Set(options.source.map(storyChannelId))].map((id) => {
+  const choices = sortChannelChoices([...new Set(options.source.map(storyChannelId))].map((id) => {
     const group = options.source.find((item) => storyChannelId(item) === id)!
     const channel = options.channels.find((item) => item.id === id)
     return { id, name: channel?.name ?? (group.seed ?? group.confirmed[0]?.video)?.channel?.name ?? 'Canal',
       is_top: Boolean(channel?.is_top) }
-  })
+  }))
   controls.append(channelPicker({ channels: choices, value: options.selectedChannelId,
     placeholder: 'Canais',
     label: options.completed ? 'Filtrar concluídos por canal' : 'Filtrar histórias por canal',

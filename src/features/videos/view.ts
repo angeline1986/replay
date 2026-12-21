@@ -4,7 +4,7 @@ import { filterVideos, validVideoUrl, type Channel, type Video, type VideoFilter
 import { iconButton } from './icons.ts'
 import { favoriteVideoGroups } from './favorites.ts'
 import { findVideoMenu, type FindVideoOptions } from './find-menu.ts'
-import { channelPicker } from '../../shared/channel-picker.ts'
+import { channelPicker, sortChannelChoices } from '../../shared/channel-picker.ts'
 import { selectPicker, type SelectChoice } from '../../shared/select-picker.ts'
 import { isTopVideo, topFilterPicker, type TopFilter } from '../../shared/top-filter.ts'
 import { videoSequenceLink } from './sequence-link.ts'
@@ -84,7 +84,7 @@ export function videoView(options: VideoViewOptions): HTMLElement {
       choices.push({ id: video.channel_id, name: video.channel?.name ?? 'Canal', is_top: Boolean(monitored?.is_top) })
     }
   }
-  filters.append(channelPicker({ channels: choices, value: options.filter.channelId,
+  filters.append(channelPicker({ channels: sortChannelChoices(choices), value: options.filter.channelId,
     placeholder: 'Canais', label: 'Filtrar vídeos por canal', className: 'favorite-channel-filter',
     onChange: (id) => options.onFilter({ ...options.filter, channelId: id }) }))
   filters.append(selectPicker({
