@@ -28,6 +28,8 @@ import { videoCardStoryInfo } from './video-card-story.ts'
 import { loadUsage, usageView } from '../features/usage/index.ts'
 import { makeFindHandlers } from './find-handlers.ts'
 import { summaryPage } from './summary-page.ts'
+import { mobileToolbars } from './mobile-toolbar.ts'
+import '../styles/mobile.css'
 const root = document.querySelector<HTMLElement>('#app')!; let userId = '', authMessage = ''
 const channelPages = new ChannelPages(), loadMore = makeVideoLoader(channelPages, () => userId, render)
 const actions = makeActions({ render, act, userId: () => userId }), storyActions = makeStoryActions({ render, act, userId: () => userId }),
@@ -77,8 +79,7 @@ async function refresh(): Promise<void> {
   if (state.page === 'videos' && state.filter.status === 'marked') await loadMarkedPage(state, supabase!, userId)
   if (state.page !== 'videos' || !state.filter.channelId) channelPages.reset()
 }
-function discoverStories(): void { if (!state.demo && userId) void act(
-  () => scanExistingStories(state.stories, refresh, (text) => { state.error = text }), false) }
+function discoverStories(): void { if (!state.demo && userId) void act(() => scanExistingStories(state.stories, refresh, (text) => { state.error = text }), false) }
 function message(error: unknown): string { return error instanceof Error ? error.message : 'Não foi possível concluir a operação.' }
 async function act(operation: () => Promise<void>, reload = true): Promise<void> {
   state.error = ''
@@ -185,7 +186,7 @@ function render(): void {
       onMarked: (channel) => { location.hash = markedRoute(channel.id) }
     }))
   }
-  root.append(shell)
+  mobileToolbars(main); root.append(shell)
 }
 window.addEventListener('hashchange', () => {
   const route = routeFromHash(location.hash); state.page = route.page

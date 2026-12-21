@@ -10,7 +10,7 @@
 .summary-table-section { border: 1px solid var(--fm-border); border-radius: 12px;
   background: var(--fm-surface); box-shadow: 0 2px 8px var(--fm-shadow-soft); }
 .summary-table-section > .notice { margin: 16px 20px; }
-.summary-table-scroll { overflow: visible; }
+.summary-table-scroll { overflow-x: auto; }
 .summary-table { width: 100%; min-width: 820px; border-collapse: collapse;
   table-layout: fixed; text-align: left; }
 .summary-table th { padding: 11px 18px; border-bottom: 1px solid var(--fm-border);
@@ -58,5 +58,32 @@
 @media (max-width: 850px) {
   .summary-video-search { max-width: 170px; }
   .summary-table-scroll { overflow-x: auto; }
-  .summary-table-scroll:has(.channel-picker-menu:not([hidden])) { overflow: visible; }
+}
+@media (max-width: 900px) {
+  .summary-table-scroll { overflow: visible; }
+  .summary-table { display: block; min-width: 0; }
+  .summary-table thead, .summary-table tbody { display: block; }
+  .summary-table thead { position: relative; z-index: 2; }
+  .summary-table thead tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; padding: 12px; background: var(--fm-primary-soft); border-radius: 12px 12px 0 0; }
+  .summary-table th { display: block; width: auto !important; padding: 0; border: 0; min-width: 0; }
+  .summary-table th:nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+  .summary-table th:nth-child(3) { display: none; }
+  .summary-video-heading > span { display: none; }
+  .summary-video-search { max-width: none; min-height: 44px; font-size: 16px; }
+  .summary-table th .channel-picker-trigger { min-height: 44px; padding: 10px;
+    border: 1px solid var(--fm-border-control); background: var(--fm-surface); font-size: 14px; }
+  .summary-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+    padding: 16px; border-bottom: 1px solid var(--fm-border); }
+  .summary-table tbody tr[hidden] { display: none; }
+  .summary-table tbody tr:last-child { border-bottom: 0; }
+  .summary-table td { display: block; padding: 0; border: 0; min-width: 0; }
+  .summary-table td:nth-child(-n+2) { grid-column: 1 / -1; }
+  .summary-table td:first-child { color: var(--fm-text-muted); font-size: 13px; }
+  .summary-table td:nth-child(2) { margin-bottom: 4px; }
+  .summary-table a { font-size: 16px; line-height: 1.45; -webkit-line-clamp: 3; line-clamp: 3; }
+  .summary-table td:nth-child(3)::before, .summary-table td:nth-child(4)::before {
+    display: block; margin-bottom: 5px; color: var(--fm-text-muted); font-size: 11px; }
+  .summary-table td:nth-child(3)::before { content: 'Adicionado em'; }
+  .summary-table td:nth-child(4)::before { content: 'Marcações'; }
 }
