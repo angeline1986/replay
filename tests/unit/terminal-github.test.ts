@@ -17,12 +17,6 @@ test('terminal bloqueia segunda manual no mesmo dia de São Paulo', () => {
   assert.equal(manualAvailability([run('workflow_dispatch', '2026-11-04T02:59:00Z')], now).allowed, true)
 })
 
-test('disparo externo não consome a coleta manual do terminal', () => {
-  const external = { ...run('workflow_dispatch', '2026-11-04T12:00:00Z'),
-    displayTitle: 'Coleta externa 09:00 2026-11-04' }
-  assert.equal(manualAvailability([external], now).allowed, true)
-})
-
 test('terminal bloqueia execução simultânea e histórico insuficiente', () => {
   assert.equal(manualAvailability([run('schedule', '2026-11-04T20:00:00Z', 'in_progress')], now).allowed, false)
   const many = Array.from({ length: 100 }, (_, index) => ({

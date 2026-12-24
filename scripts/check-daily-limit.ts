@@ -16,8 +16,7 @@ try {
   const runs = await loadWorkflowRuns(
     required('GITHUB_REPOSITORY'), required('GITHUB_TOKEN'), saoPauloDay(now)
   )
-  const decision = decideDailySlot(runId, event, now, runs,
-    process.env.REPLAY_SLOT ?? '', process.env.REPLAY_LOCAL_DATE ?? '')
+  const decision = decideDailySlot(runId, event, now, runs)
   await appendFile(required('GITHUB_OUTPUT'), `allowed=${decision.allowed}\n`)
   console.log(`${decision.reason} Data: ${saoPauloDay(now)}; ` +
     `chamadas YouTube nesta execução: ${decision.allowed ? 'pendentes' : '0'}.`)

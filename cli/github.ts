@@ -13,7 +13,6 @@ export interface Run {
   status: string
   conclusion: string | null
   url: string
-  displayTitle?: string
 }
 
 async function gh(args: string[], maxBuffer = 1024 * 1024): Promise<string> {
@@ -34,7 +33,7 @@ export async function githubLogin(): Promise<string> {
 export async function listRuns(limit = 100): Promise<Run[]> {
   const output = await gh(['run', 'list', '--repo', repo, '--workflow', workflow,
     '--branch', 'main', '--limit', String(limit),
-    '--json', 'databaseId,event,createdAt,status,conclusion,url,displayTitle'])
+    '--json', 'databaseId,event,createdAt,status,conclusion,url'])
   let runs: Run[]
   try { runs = JSON.parse(output) as Run[] } catch { throw new Error('Histórico GitHub inválido.') }
   if (!Array.isArray(runs) || runs.some((run) => !Number.isSafeInteger(run.databaseId) ||
@@ -50,8 +49,7 @@ export function manualAvailability(runs: Run[], now = new Date()): { allowed: bo
     return { allowed: false, reason: 'Histórico do dia excede a verificação segura.' }
   }
   const sameDay = runs.filter((run) => saoPauloDay(run.createdAt) === today)
-  if (sameDay.some((run) => run.event === 'workflow_dispatch' &&
-    !run.displayTitle?.startsWith('Coleta externa '))) {
+  if (sameDay.some((run) => run.event === 'workflow_dispatch')) {
     return { allowed: false, reason: 'A coleta manual do dia já foi solicitada.' }
   }
   if (sameDay.some((run) => run.status !== 'completed')) {
