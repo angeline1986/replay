@@ -1,5 +1,5 @@
 import type { ActiveChannel } from '../persistence/store.ts'
-import { ApiBudget, MAX_ACTIVE_CHANNELS, QuotaError } from '../youtube/client.ts'
+import { ApiBudget, MAX_ACTIVE_CHANNELS, QuotaError, YouTubeHttpError } from '../youtube/client.ts'
 import { fetchUploads, uploadPlaylists, type Uploads } from '../youtube/uploads.ts'
 import { safeError } from './safe-error.ts'
 
@@ -16,6 +16,7 @@ export interface CollectorSummary {
   processed: number
   videos: number
   failures: number
+  unavailable: number
   quotaUsed: number
   quotaStopped: boolean
   fatalError: string | null
@@ -27,7 +28,7 @@ export async function runCollector(
 ): Promise<CollectorSummary> {
   const channels = await store.activeChannels()
   const result: CollectorSummary = { active: channels.length, processed: 0, videos: 0,
-    failures: 0, quotaUsed: 0, quotaStopped: false, fatalError: null }
+    failures: 0, unavailable: 0, quotaUsed: 0, quotaStopped: false, fatalError: null }
   if (!channels.length) return result
   if (channels.length > MAX_ACTIVE_CHANNELS || !key) {
     result.failures = 1
@@ -59,11 +60,15 @@ export async function runCollector(
       result.videos += uploads.videos.length
       console.log(`Canal ${channel.id}: ${uploads.videos.length} vídeos processados`)
     } catch (error) {
-      result.failures++
+      const unavailable = error instanceof YouTubeHttpError && error.status === 404
+      if (unavailable) result.unavailable++
+      else result.failures++
       const summary = safeError(error)
-      console.error(`Canal ${channel.id}: ${summary}`)
+      const message = `Canal ${channel.id}: ${summary}`
+      if (unavailable) console.warn(message)
+      else console.error(message)
       try { await store.recordRun(channel, startedAt, 'error', 0, summary) }
-      catch (recordError) { console.error(`Falha de registro: ${safeError(recordError)}`) }
+      catch (recordError) { result.failures++; console.error(`Falha de registro: ${safeError(recordError)}`) }
       if (error instanceof QuotaError) { result.quotaStopped = true; break }
     }
   }

@@ -22,7 +22,7 @@ test('canais pausados não causam chamadas nem gravações', async () => {
   const db = store([])
   const fetcher = (async () => { throw new Error('rede não deveria ser usada') }) as typeof fetch
   assert.deepEqual(await runCollector('', db.value, fetcher),
-    { active: 0, processed: 0, videos: 0, failures: 0, quotaUsed: 0,
+    { active: 0, processed: 0, videos: 0, failures: 0, unavailable: 0, quotaUsed: 0,
       quotaStopped: false, fatalError: null })
   assert.deepEqual(db.saved, [])
   assert.deepEqual(db.runs, [])
@@ -42,7 +42,7 @@ test('coleta ativa persiste uma vez e registra sucesso', async () => {
     }] })
   }) as typeof fetch
   assert.deepEqual(await runCollector('test-key', db.value, fetcher),
-    { active: 1, processed: 1, videos: 1, failures: 0, quotaUsed: 2,
+    { active: 1, processed: 1, videos: 1, failures: 0, unavailable: 0, quotaUsed: 2,
       quotaStopped: false, fatalError: null })
   assert.equal(db.saved[0].videos[0].youtube_video_id, 'abcdefghijk')
   assert.deepEqual(db.runs, ['success'])
@@ -69,11 +69,30 @@ test('cota esgotada interrompe os canais seguintes sem gravar vídeos', async ()
     return Response.json({ error: { errors: [{ reason: 'quotaExceeded' }] } }, { status: 403 })
   }) as typeof fetch
   const result = await runCollector('test-key', db.value, fetcher)
-  assert.deepEqual(result, { active: 2, processed: 1, videos: 0, failures: 1,
+  assert.deepEqual(result, { active: 2, processed: 1, videos: 0, failures: 1, unavailable: 0,
     quotaUsed: 2, quotaStopped: true, fatalError: null })
   assert.equal(calls, 2)
   assert.deepEqual(db.saved, [])
   assert.deepEqual(db.runs, ['error'])
+})
+
+test('playlist removida registra erro do canal sem reprovar os demais', async () => {
+  const second = { id: 'second-channel', youtube_channel_id: 'UC0000000000000000000000' }
+  const db = store([channel, second])
+  const fetcher = (async (input: URL | RequestInfo) => {
+    const url = new URL(String(input))
+    if (url.pathname.endsWith('/channels')) return Response.json({ items: [channel, second].map((item) => ({
+      id: item.youtube_channel_id, contentDetails: { relatedPlaylists: { uploads: item.id } }
+    })) })
+    if (url.searchParams.get('playlistId') === channel.id) return new Response('', { status: 404 })
+    return Response.json({ items: [] })
+  }) as typeof fetch
+  const result = await runCollector('test-key', db.value, fetcher)
+  assert.equal(result.failures, 0)
+  assert.equal(result.unavailable, 1)
+  assert.equal(result.processed, 2)
+  assert.deepEqual(db.runs, ['error', 'success'])
+  assert.equal(db.saved.length, 1)
 })
 
 test('mais de 100 canais ativos falham antes da API', async () => {

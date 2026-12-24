@@ -21,7 +21,7 @@ try {
   }
   // Reconsulta o banco para incluir os canais recém-confirmados nesta coleta.
   const result = requests.quotaStopped ? {
-    active: activeBefore.length, processed: 0, videos: 0, failures: 0,
+    active: activeBefore.length, processed: 0, videos: 0, failures: 0, unavailable: 0,
     quotaUsed: budget.used, quotaStopped: true, fatalError: null
   } : await runCollector(key, { activeChannels, saveUploads, recordRun, pruneRuns }, fetch, budget)
   let stories = { stories: 0, candidates: 0, failures: 0 }
@@ -30,6 +30,7 @@ try {
   console.log(`Histórias verificadas=${stories.stories}; ` +
     `sugestões novas=${stories.candidates}; falhas=${stories.failures}.`)
   if (result.fatalError) console.error(`Falha na coleta: ${result.fatalError}`)
+  if (result.unavailable) console.warn(`Canais indisponíveis no YouTube: ${result.unavailable}.`)
   const failures = result.failures + requests.failures + stories.failures
   console.log(`Resultado: ${failures ? 'erro' : 'sucesso'}; ` +
     `gatilho=${process.env.GITHUB_EVENT_NAME ?? 'local'}; ativos=${result.active}; ` +

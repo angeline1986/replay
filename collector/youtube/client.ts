@@ -5,6 +5,14 @@ export const MAX_API_CALLS = Math.ceil(MAX_ACTIVE_CHANNELS / 50) +
 
 export class QuotaError extends Error {}
 
+export class YouTubeHttpError extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super(`YouTube API HTTP ${status}.`)
+    this.status = status
+  }
+}
+
 export class ApiBudget {
   used = 0
   readonly limit: number
@@ -38,7 +46,7 @@ export async function youtubeGet<T>(
     if (response.status === 429 || /quotaExceeded|dailyLimitExceeded|rateLimitExceeded/.test(reason)) {
       throw new QuotaError(`Cota YouTube indisponível (HTTP ${response.status}).`)
     }
-    throw new Error(`YouTube API HTTP ${response.status}.`)
+    throw new YouTubeHttpError(response.status)
   }
   try { return await response.json() as T }
   catch { throw new Error('Resposta JSON inválida da YouTube API.') }
