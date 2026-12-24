@@ -2,6 +2,12 @@ export interface WorkflowRun {
   id: number
   event: string
   created_at: string
+  display_title?: string
+}
+
+export const externalSlots = ['09:00', '17:00', '23:15'] as const
+export function externalTitle(slot: string, day: string): string {
+  return `Coleta externa ${slot} ${day}`
 }
 
 const formatter = new Intl.DateTimeFormat('en-US', {
@@ -16,7 +22,8 @@ export function saoPauloDay(value: string): string {
 }
 
 export function decideDailySlot(
-  currentId: number, event: string, now: string, runs: WorkflowRun[]
+  currentId: number, event: string, now: string, runs: WorkflowRun[],
+  slot = '', localDate = ''
 ): { allowed: boolean; reason: string } {
   if (event !== 'schedule' && event !== 'workflow_dispatch') {
     return { allowed: false, reason: 'Evento não autorizado.' }
@@ -29,10 +36,23 @@ export function decideDailySlot(
   if (saoPauloDay(current.created_at) !== today) {
     return { allowed: false, reason: 'Execução criada em outro dia local.' }
   }
+  if (slot || localDate) {
+    if (event !== 'workflow_dispatch' || !externalSlots.includes(slot as typeof externalSlots[number]) ||
+      localDate !== today || current.display_title !== externalTitle(slot, localDate)) {
+      return { allowed: false, reason: 'Horário externo inválido.' }
+    }
+    const sameSlot = runs.filter((run) => run.event === 'workflow_dispatch' &&
+      run.display_title === externalTitle(slot, localDate))
+    const first = sameSlot.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || a.id - b.id)[0]
+    return first?.id === currentId
+      ? { allowed: true, reason: 'Horário externo disponível.' }
+      : { allowed: false, reason: 'Coleta deste horário já solicitada.' }
+  }
   const todayRuns = runs.filter((run) => saoPauloDay(run.created_at) === today)
   const compare = (a: WorkflowRun, b: WorkflowRun) =>
     Date.parse(a.created_at) - Date.parse(b.created_at) || a.id - b.id
-  const firstManual = todayRuns.filter((run) => run.event === 'workflow_dispatch').sort(compare)[0]
+  const firstManual = todayRuns.filter((run) => run.event === 'workflow_dispatch' &&
+    !run.display_title?.startsWith('Coleta externa ')).sort(compare)[0]
   if (event === 'workflow_dispatch' && firstManual?.id !== currentId) {
     return { allowed: false, reason: 'Coleta manual do dia já utilizada.' }
   }
@@ -65,7 +85,8 @@ export async function loadWorkflowRuns(
     const body = await response.json() as { workflow_runs?: WorkflowRun[] }
     if (!Array.isArray(body.workflow_runs)) throw new Error('Histórico GitHub inválido.')
     for (const run of body.workflow_runs) {
-      if (!Number.isSafeInteger(run.id) || typeof run.event !== 'string') {
+      if (!Number.isSafeInteger(run.id) || typeof run.event !== 'string' ||
+        (run.display_title !== undefined && typeof run.display_title !== 'string')) {
         throw new Error('Execução GitHub inválida.')
       }
       const created = Date.parse(run.created_at)
