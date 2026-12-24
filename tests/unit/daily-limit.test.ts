@@ -22,22 +22,27 @@ test('primeira manual e automática ocupam duas vagas; segunda manual é negada'
   assert.equal(decideDailySlot(3, 'schedule', now, runs).allowed, true)
 })
 
-test('coletas das 09h e 17h têm vagas independentes da manual', () => {
+test('coletas das 09h, 17h e 23h15 têm vagas independentes da manual', () => {
   for (const manualTime of ['11:00:00', '16:00:00', '20:01:00']) {
     const runs = [manual(1, `2026-11-04T${manualTime}Z`),
-      scheduled(2, '2026-11-04T12:00:00Z'), scheduled(3, '2026-11-04T20:00:00Z')]
+      scheduled(2, '2026-11-04T12:00:00Z'), scheduled(3, '2026-11-04T20:00:00Z'),
+      scheduled(4, '2026-11-05T02:15:00Z')]
     assert.equal(decideDailySlot(1, 'workflow_dispatch', now, runs).allowed, true)
     assert.equal(decideDailySlot(2, 'schedule', now, runs).allowed, true)
     assert.equal(decideDailySlot(3, 'schedule', now, runs).allowed, true)
+    assert.equal(decideDailySlot(4, 'schedule', '2026-11-05T02:15:00Z', runs).allowed, true)
   }
 })
 
-test('terceira automática e segunda manual são negadas separadamente', () => {
+test('quarta automática e segunda manual são negadas separadamente', () => {
   const runs = [manual(1, '2026-11-04T11:00:00Z'),
     scheduled(2, '2026-11-04T12:00:00Z'), scheduled(3, '2026-11-04T20:00:00Z'),
-    scheduled(4, '2026-11-04T20:01:00Z'), manual(5, '2026-11-04T20:02:00Z')]
-  assert.match(decideDailySlot(4, 'schedule', now, runs).reason, /duas coletas automáticas/)
-  assert.match(decideDailySlot(5, 'workflow_dispatch', now, runs).reason, /manual do dia já utilizada/)
+    scheduled(4, '2026-11-05T02:15:00Z'), scheduled(5, '2026-11-05T02:16:00Z'),
+    manual(6, '2026-11-05T02:17:00Z')]
+  assert.match(decideDailySlot(5, 'schedule', '2026-11-05T02:16:00Z', runs).reason,
+    /três coletas automáticas/)
+  assert.match(decideDailySlot(6, 'workflow_dispatch', '2026-11-05T02:17:00Z', runs).reason,
+    /manual do dia já utilizada/)
 })
 
 test('execução de outro dia, ausente ou evento indevido falha fechada', () => {
@@ -75,10 +80,10 @@ test('paginação lê todo o dia e limita histórico excessivo', async () => {
   assert.equal(calls, 10)
 })
 
-test('workflow mantém dois gatilhos, limite e concorrência', () => {
+test('workflow mantém três horários, limite e concorrência', () => {
   const yaml = readFileSync('.github/workflows/monitor.yml', 'utf8')
   assert.match(yaml, /cron: '0 9,17 \* \* \*'/)
-  assert.match(yaml, /timezone: 'America\/Sao_Paulo'/)
+  assert.match(yaml, /cron: '15 23 \* \* \*'\s+timezone: 'America\/Sao_Paulo'/)
   assert.match(yaml, /workflow_dispatch:/)
   assert.match(yaml, /group: replay-monitor-\$\{\{ github\.ref \}\}/)
   assert.match(yaml, /cancel-in-progress: false/)

@@ -37,8 +37,8 @@ export function decideDailySlot(
     return { allowed: false, reason: 'Coleta manual do dia já utilizada.' }
   }
   const scheduled = todayRuns.filter((run) => run.event === 'schedule').sort(compare)
-  if (event === 'schedule' && scheduled.findIndex((run) => run.id === currentId) >= 2) {
-    return { allowed: false, reason: 'Limite de duas coletas automáticas no dia atingido.' }
+  if (event === 'schedule' && scheduled.findIndex((run) => run.id === currentId) >= 3) {
+    return { allowed: false, reason: 'Limite de três coletas automáticas no dia atingido.' }
   }
   return { allowed: true, reason: 'Janela diária disponível.' }
 }
